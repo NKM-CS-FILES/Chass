@@ -1,0 +1,17 @@
+{
+  "name": "chass",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start:api": "dotnet watch --project backend",
+    "start:web": "npm start --prefix frontend",
+    "start": "concurrently npm:start:*"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
