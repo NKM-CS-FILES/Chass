@@ -25,7 +25,8 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+                "src/theme.less",
+                "src/styles.css"
             ]
           },
           "configurations": {

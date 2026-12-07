@@ -1,17 +1,19 @@
 {
-  "name": "chass",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start:api": "dotnet watch --project backend",
-    "start:web": "npm start --prefix frontend",
-    "start": "concurrently npm:start:*"
-  },
-  "keywords": [],
-  "type": "commonjs",
-  "devDependencies": {
-    "concurrently": "^10.1.0"
-  }
+    "name": "chass",
+    "version": "1.0.0",
+    "description": "",
+    "main": "index.js",
+    "scripts": {
+        "prestart": "kill-port 5000 4200",
+        "start": "concurrently npm:start:*",
+        "start:api": "dotnet watch --project backend",
+        "start:web": "wait-on http-get://localhost:5000/health && npm start --prefix frontend"
+    },
+    "keywords": [],
+    "type": "commonjs",
+    "devDependencies": {
+        "concurrently": "^10.1.0",
+        "kill-port": "^2.0.1",
+        "wait-on": "^9.5.1"
+    }
 }

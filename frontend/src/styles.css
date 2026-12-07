@@ -1,1 +1,17 @@
-/* You can add global styles to this file, and also import other style files */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+body {
+    background: #18181b;
+    color: #e4e4e7;
+}
+
+@theme inline {
+    --color-surface: var(--surface);
+    --color-line:    var(--border);
+    --color-text:    var(--text);
+    --color-heading: var(--heading);
+    --color-primary: var(--primary);
+    --color-muted:   var(--text-muted);
+}

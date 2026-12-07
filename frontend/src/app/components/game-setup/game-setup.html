@@ -1,0 +1,27 @@
+<div class="min-h-screen flex items-center justify-center">
+
+
+    <chass-card title="New Game">
+        <div class="flex flex-col justify-center items-center pt-6 pb-3 px-3 gap-3">
+            <nz-segmented class="w-full" nzBlock [nzOptions]="['White', 'Random', 'Black']" [(ngModel)]="side" />
+
+            <div class="flex gap-3 w-full justify-center items-center">
+                <span class="shrink-0 whitespace-nowrap">Game Code: </span>
+
+                <!-- Claude for sunken look -->
+                <div class="w-full flex justify-center rounded-md border border-line bg-black/25 px-3 py-2 shadow-inner font-mono text-lg tracking-widest select-none cursor-pointer hover:bg-black/40 hover:border-primary transition-colors"
+                    (click)="copyCode()" nz-tooltip="Click to copy" nzTooltipPlacement="bottom">
+                    <span class="tracking-[0.4em] -mr-[0.4em]">{{ codeStr() }}</span>
+                </div>
+            </div>
+
+            <div class="flex gap-6">
+                <nz-spin nzSimple nzTip="Waiting for opponent..." />
+                <p class="animate-pulse text-muted">Waiting for opponent...</p>
+            </div>
+
+            <button nz-button class="w-full" (click)="cancel()">Cancel</button>
+        </div>
+    </chass-card>
+
+</div>

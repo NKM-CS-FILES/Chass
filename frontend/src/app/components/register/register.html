@@ -1,0 +1,51 @@
+<div class="min-h-screen flex items-center justify-center">
+    <chass-card title="Register">
+        <div class="flex flex-col p-6 gap-5">
+            <div class="relative">
+                <nz-input-wrapper>
+                    <nz-icon nzInputPrefix nzType="user" />
+                    <input nz-input placeholder="Username" [(ngModel)]="username" nzSize="large"
+                        [nzStatus]="usernameError() ? 'error' : ''" />
+                </nz-input-wrapper>
+                @if (usernameError(); as err) {
+                <p class="absolute top-full left-0 mt-0.5 text-xs text-red-400">{{ err }}</p>
+                }
+            </div>
+
+            <div class="relative">
+                <nz-input-password>
+                    <nz-icon nzInputPrefix nzType="lock" />
+                    <input nz-input placeholder="Enter Password" [(ngModel)]="password1" nzSize="large"
+                        [nzStatus]="password1() && passwordStrength() < 2 ? 'error' : ''" />
+                </nz-input-password>
+                @if (password1()) {
+                <div class="absolute top-full left-0 right-0 mt-1 flex items-center gap-2">
+                    <div class="h-1 flex-1 rounded bg-line overflow-hidden">
+                        <div class="h-full rounded transition-all duration-300" [class]="passwordStrengthColor()"
+                            [style.width.%]="passwordStrength() * 25"></div>
+                    </div>
+                    <span class="text-xs text-muted">{{ passwordStrengthLabel() }}</span>
+                </div>
+                }
+            </div>
+
+            <div class="relative">
+                <nz-input-password>
+                    <nz-icon nzInputPrefix nzType="lock" />
+                    <input nz-input placeholder="Confirm Password" [(ngModel)]="password2" nzSize="large"
+                        [nzStatus]="password2Error() ? 'error' : ''" />
+                </nz-input-password>
+                @if (password2Error(); as err) {
+                <p class="absolute top-full left-0 mt-0.5 text-xs text-red-400">{{ err }}</p>
+                }
+            </div>
+
+            <button nz-button nzType="primary" [disabled]="!canRegister()" (click)="register()">Register</button>
+        </div>
+
+        <div class="flex flex-col items-center justify-center">
+            <div class="bg-line mb-3 w-9/10 h-px"></div>
+            <p class="mb-3 text-muted">Already have an account? Login <a routerLink="/login">here</a></p>
+        </div>
+    </chass-card>
+</div>

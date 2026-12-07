@@ -1,0 +1,22 @@
+<chass-card title="Welcome">
+    <div class="flex flex-col p-6 gap-6">
+        <div class="flex justify-between gap-6">
+            <button class="w-full" nz-button nzType="primary">New Game</button>
+            <nz-select class="w-45" ngModel="10min">
+                <nz-option nzValue="10min" nzLabel="10 Min"/>
+            </nz-select>
+
+        </div>
+
+        <button nz-button nzType="default">Past Games</button>
+
+        <div class="bg-line w-full h-px"></div>
+
+        <div class="flex justify-between gap-6">
+            <button class="w-full" nz-button nzType="default">Account</button>
+            <button nz-tooltip nzTooltipTitle="Logout" nz-button nzType="text">
+                <nz-icon nzType="logout" nzTheme="outline" />
+            </button>
+        </div>
+    </div>
+</chass-card>
