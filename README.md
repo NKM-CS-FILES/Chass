@@ -18,3 +18,7 @@
  - frontend work
  - claude generated logo
  - will push to main
+
+### Dec 11 
+ - rethinking structure
+ - game state -> game manager -> hub
