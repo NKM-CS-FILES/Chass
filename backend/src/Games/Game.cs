@@ -5,9 +5,7 @@ public class Game
     private readonly ChessBoard _board;
     private readonly object _lock = new();
 
-    private int _whiteMs;
-    private int _blackMs;
-    private int _ply;
+    private bool _abandoned;
 
     public Guid Id { get; }
     public string WhiteId { get; }
@@ -43,11 +41,24 @@ public class Game
                 }
             }
 
+            GameResultDto? result = null;
+
+            if (_board.IsEndGame)
+            {
+                var endGame = _board.EndGame!;
+
+                result = new GameResultDto(
+                    _abandoned ? "Abandoned" : endGame.EndgameType.ToString(),
+                    endGame.WonSide?.ToString().ToLower()
+                );
+            }
+
             return new BoardDto(
                 _board.ToFen(),
                 _board.Turn == PieceColor.White ? "white" : "black",
                 myColor == PieceColor.White ? "white" : "black",
-                legal.ToDictionary(kv => kv.Key, kv => kv.Value.ToArray()));
+                legal.ToDictionary(kv => kv.Key, kv => kv.Value.ToArray()),
+                result);
         }
     }
 
@@ -59,8 +70,12 @@ public class Game
                 return FailResult(MoveResultError.NotAPlayer);
 
             var moverId = _board.Turn == PieceColor.White ? WhiteId : BlackId;
+
             if (moverId != playerId)
                 return FailResult(MoveResultError.NotYourTurn);
+
+            if (_board.IsEndGame)
+                return FailResult(MoveResultError.IllegalMove);
 
             try
             {
@@ -74,11 +89,24 @@ public class Game
                 return FailResult(MoveResultError.IllegalMove);
             }
 
-            ++_ply;
-
-            // if (_board.IsEndGame)
-
             return OkResult();
+        }
+    }
+
+    public bool Abandon(string userId)
+    {
+        lock (_lock)
+        {
+            if (_board.IsEndGame)
+                return false;
+
+            if (userId != WhiteId && userId != BlackId)
+                return false;
+
+            _board.Resign(userId == WhiteId ? PieceColor.White : PieceColor.Black);
+            _abandoned = true;
+
+            return true;
         }
     }
 

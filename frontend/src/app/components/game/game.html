@@ -7,3 +7,16 @@
             (move)="onMove($event)" />
     </div>
 </div>
+
+<nz-modal
+    [nzVisible]="!!over() && !dismissed()"
+    nzCentered
+    [nzClosable]="false"
+    [nzFooter]="null"
+    [nzMaskClosable]="true"
+    (nzOnCancel)="leave()">
+
+    <ng-container *nzModalContent>
+        <div class="text-center text-2xl py-4">{{ resultText() }}</div>
+    </ng-container>
+</nz-modal>

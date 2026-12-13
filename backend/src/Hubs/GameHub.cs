@@ -13,6 +13,18 @@ public class GameHub : Hub
         _db = db;
     }
 
+    public override Task OnConnectedAsync()
+    {
+        _gameManager.UserConnect(Context.UserIdentifier!);
+        return base.OnConnectedAsync();
+    }
+
+    public override async Task OnDisconnectedAsync(Exception? exception)
+    {
+        await _gameManager.UserDisconnectAsync(Context.UserIdentifier!);
+        await base.OnDisconnectedAsync(exception);
+    }
+
     public string CreateGame()
     {
         Console.WriteLine($"auth={Context.User?.Identity?.IsAuthenticated} id={Context.UserIdentifier}");

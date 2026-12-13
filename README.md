@@ -25,3 +25,4 @@
 
 ### Dec 13
  - you can now play chess
+ - win conditions and modal dialog

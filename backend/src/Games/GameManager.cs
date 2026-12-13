@@ -8,10 +8,35 @@ public class GameManager
 
     private readonly ConcurrentDictionary<string, string> _pending = new();
     private readonly ConcurrentDictionary<Guid, Game> _games = new();
+    private readonly ConcurrentDictionary<string, int> _connections = new();
+
+
 
     public GameManager(IHubContext<GameHub> hub)
     {
         _hub = hub;
+    }
+
+    public void UserConnect(string userId)
+    {
+        _connections.AddOrUpdate(userId, 1, (_, n) => n + 1);
+    }
+
+    public async Task UserDisconnectAsync(string userId)
+    {
+        var left = _connections.AddOrUpdate(userId, 0, (_, n) => Math.Max(0, n - 1));
+
+        if (left > 0)
+            return;
+
+        foreach (var game in _games.Values)
+        {
+            if (!game.Abandon(userId)) 
+                continue;
+
+            await _hub.Clients.User(game.WhiteId).SendAsync("Board", game.ToBoardDto(game.WhiteId));
+            await _hub.Clients.User(game.BlackId).SendAsync("Board", game.ToBoardDto(game.BlackId));
+        }
     }
 
     public string CreatePendingGame(string creatorId)
@@ -48,11 +73,12 @@ public class GameManager
         _games[game.Id] = game;
 
         await _hub.Clients.Users(creatorId, userId).SendAsync("GameStarted", game.Id);
-        
+
         return true;
     }
 
-    public Game? GetGame(Guid id) {
+    public Game? GetGame(Guid id)
+    {
         return _games.TryGetValue(id, out var g) ? g : null;
     }
 }
