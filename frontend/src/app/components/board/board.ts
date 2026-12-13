@@ -1,35 +1,49 @@
-import { Component, computed, HostListener, input, signal } from "@angular/core";
+import { Component, computed, effect, HostListener, input, output, signal } from "@angular/core";
 import { parseFen, Square } from "../../lib/fen";
 
 interface PieceDrag {
     from: string;
-    src:  string;
-    x:    number;
-    y:    number;
+    src: string;
+    x: number;
+    y: number;
     size: number;
 };
 
 @Component({
     selector: "chass-board",
-    templateUrl: "./board.html"
+    templateUrl: "./board.html",
+    styles: [":host { display: block; }"]
 })
 export class BoardComponent {
 
     fen = input("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
     flipped = input(false);
-    darkSqrColor  = input("#5f6b7a");
+    darkSqrColor = input("#5f6b7a");
     lightSqrColor = input("#c8ccd4");
-    pieceTheme = input("standard");
+    pieceTheme = input("outline");
+
+    move = output<{ from: string; to: string }>();
 
     parsed = computed(() => parseFen(this.fen()));
 
     squares = computed<Square[]>(() => {
         const sqrs = this.parsed()!.squares;
-        console.log(sqrs.length);
         return this.flipped() ? [...sqrs].reverse() : sqrs;
-    })
+    });
 
     dragging = signal<PieceDrag | null>(null);
+
+    legalMoves = input<Record<string, string[]>>({});
+    selected = signal<string | null>(null);
+
+    targets = computed(() => {
+        const from = this.selected();
+        return new Set(from ? this.legalMoves()[from] ?? [] : []);
+    });
+
+    constructor() {
+        effect(() => { this.fen(); this.selected.set(null); });
+    }
 
     pieceImage(piece: string | null): string | null {
         if (!piece)
@@ -41,22 +55,26 @@ export class BoardComponent {
     }
 
     pieceDown(evt: PointerEvent, sqr: Square) {
+        const sel = this.selected();
+
+        if (sel && this.targets().has(sqr.name)) {
+            this.move.emit({ from: sel, to: sqr.name });
+            this.selected.set(null);
+            return;
+        }
+
         const src = this.pieceImage(sqr.piece);
 
-        if (!src)
+        if (!src || !this.legalMoves()[sqr.name]) {
+            this.selected.set(null);
             return;
+        }
 
         evt.preventDefault();
+        this.selected.set(sqr.name);
 
         const size = (evt.currentTarget as HTMLElement).getBoundingClientRect().width;
-
-        this.dragging.set({
-            from: sqr.name,
-            src:  src,
-            x:    evt.clientX,
-            y:    evt.clientY,
-            size: size
-        });
+        this.dragging.set({ from: sqr.name, src, x: evt.clientX, y: evt.clientY, size });
     }
 
     @HostListener("document:pointermove", ["$event"])
@@ -68,7 +86,7 @@ export class BoardComponent {
                 ...pieceDrag,
                 x: e.clientX,
                 y: e.clientY
-        });
+            });
     }
 
     @HostListener("document:pointerup", ["$event"])
@@ -84,6 +102,11 @@ export class BoardComponent {
             ?.closest("[data-square]")
             ?.getAttribute("data-square");
 
-        // if (to && to !== pieceDrag.from) this.move.emit({ from: pieceDrag.from, to });
+        if (to && to !== pieceDrag.from && this.targets().has(to)) {
+            this.move.emit({ from: pieceDrag.from, to });
+            this.selected.set(null);
+        } else if (to !== pieceDrag.from) {
+            this.selected.set(null);
+        }
     }
 }

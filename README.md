@@ -22,3 +22,6 @@
 ### Dec 11 
  - rethinking structure
  - game state -> game manager -> hub
+
+### Dec 13
+ - you can now play chess

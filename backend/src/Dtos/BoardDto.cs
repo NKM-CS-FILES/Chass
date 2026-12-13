@@ -1,6 +1,6 @@
 public record BoardDto(
-    string Fen,
-    List<MoveDto> Moves,
-    EndResult? Result,
-    EndReason? Reason
+    string Fen, 
+    string Turn, 
+    string YourColor,
+    Dictionary<string, string[]> Moves
 );

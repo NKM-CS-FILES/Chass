@@ -1,0 +1,9 @@
+<div class="min-h-screen flex items-center justify-center">
+    <div class="w-[min(90vw,90vh)] aspect-square">
+        <chass-board class="block w-full h-full"
+            [fen]="board()?.fen ?? undefined"
+            [flipped]="board()?.yourColor === 'black'"
+            [legalMoves]="board()?.moves ?? {}"
+            (move)="onMove($event)" />
+    </div>
+</div>

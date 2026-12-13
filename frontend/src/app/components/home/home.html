@@ -1,12 +1,26 @@
 <div class="min-h-screen flex items-center justify-center">
     <chass-card title="Welcome">
+
+
         <div class="flex flex-col p-6 gap-6">
-            <div class="flex justify-between gap-6">
+
+            <div class="flex gap-3 items-center">
+                <input
+                    class="w-full text-center indent-[0.4em] rounded-md border border-line bg-black/25 px-3 py-2 shadow-inner font-mono text-lg tracking-[0.4em] placeholder:text-white/30 outline-none hover:bg-black/40 hover:border-primary focus:border-primary transition-colors"
+                    inputmode="numeric" autocomplete="off" placeholder="00000000" nz-tooltip="Enter game code"
+                    nzTooltipPlacement="bottom"
+                    (input)="onCodeInput($any($event.target))"/>
+
+                <button class="" nz-button nzType="primary" (click)="joinGame()">Join Game</button>
+            </div>
+
+            <div class="bg-line w-full h-px"></div>
+
+            <div class="flex justify-between gap-3">
                 <button class="w-full" nz-button nzType="primary" (click)="newGame()">New Game</button>
                 <nz-select class="w-45" ngModel="10min">
                     <nz-option nzValue="10min" nzLabel="10 Min" />
                 </nz-select>
-
             </div>
 
             <button nz-button nzType="default">Past Games</button>

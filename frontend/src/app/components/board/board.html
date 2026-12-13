@@ -1,25 +1,33 @@
-<div class="grid grid-cols-8 w-full max-w-xl select-none">
+<div class="grid grid-cols-8 w-full select-none touch-none">
   @for (sq of squares(); track sq.name) {
     <div
-      class="relative aspect-square flex items-center justify-center cursor-pointer"
-      [style.background-color]="sq.light ? lightSqrColor() : darkSqrColor()"
-      (pointerdown)="pieceDown($event, sq)">
-      <!-- (click)="click(sq)"> -->
+        class="relative aspect-square flex items-center justify-center cursor-pointer"
+        [attr.data-square]="sq.name"
+        [style.background-color]="sq.light ? lightSqrColor() : darkSqrColor()"
+        (pointerdown)="pieceDown($event, sq)">
 
-      <!-- @if (selected() === sq.name) {
-        <div class="absolute inset-0 bg-yellow-300/50"></div>
-      } -->
+        @if (selected() === sq.name) {
+            <div class="absolute inset-0 bg-yellow-300/50 pointer-events-none"></div>
+        }
+
+        @if (targets().has(sq.name)) {
+            @if (sq.piece) {
+                <div class="absolute inset-0 rounded-full ring-4 ring-inset ring-black/30 pointer-events-none"></div>
+            } @else {
+                <div class="absolute w-1/4 h-1/4 rounded-full bg-black/25 pointer-events-none"></div>
+            }
+        }
 
         @if (pieceImage(sq.piece); as src) {
             <img [src]="src" class="absolute inset-1 pointer-events-none" draggable="false"
-                 [class.opacity-0]="dragging()?.from === sq.name" />
+                [class.opacity-0]="dragging()?.from === sq.name" />
         }
     </div>
   }
 </div>
 
 @if (dragging(); as d) {
-    <img [src]="d.src" class="fixed z-50 pointer-events-none"
-         [style.width.px]="d.size" [style.height.px]="d.size"
-         [style.left.px]="d.x - d.size / 2" [style.top.px]="d.y - d.size / 2" />
+  <img [src]="d.src" class="fixed z-50 pointer-events-none"
+       [style.width.px]="d.size" [style.height.px]="d.size"
+       [style.left.px]="d.x - d.size / 2" [style.top.px]="d.y - d.size / 2" />
 }

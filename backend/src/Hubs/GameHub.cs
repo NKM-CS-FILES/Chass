@@ -1,92 +1,56 @@
-using System.Security.Cryptography;
-using Chess;
-using LinqToDB;
-using LinqToDB.Async;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
+[Authorize]
 public class GameHub : Hub
 {
+    private readonly GameManager _gameManager;
     private readonly SqlService _db;
 
-    public GameHub(SqlService db)
+    public GameHub(GameManager gameManager, SqlService db)
     {
+        _gameManager = gameManager;
         _db = db;
     }
 
-    [Authorize]
-    public async Task<string> CreateGame()
+    public string CreateGame()
     {
-        var userId = Guid.Parse(Context.User!.FindFirst("sub")!.Value);
-        var side = "Random";
-
-        string code;
-        
-        do
-        {
-            code = RandomNumberGenerator.GetInt32(0, 100000000).ToString("D8");
-        }
-        while (await _db.Games.AnyAsync(g => g.Code == code));
-
-        var game = new GameRecord
-        {
-            Code = code,
-            Fen = new ChessBoard().ToFen(),
-            WhiteId = side == "White" ? userId : null,
-            BlackId = side == "Black" ? userId : null
-        };
-
-        await _db.InsertAsync(game);
-        await Groups.AddToGroupAsync(Context.ConnectionId, game.Id.ToString());
-
-        return code;
+        Console.WriteLine($"auth={Context.User?.Identity?.IsAuthenticated} id={Context.UserIdentifier}");
+        return _gameManager.CreatePendingGame(Context.UserIdentifier!);
     }
 
-    public async Task JoinGame(string code)
+    public Task<bool> JoinByCode(string code)
     {
-        var game = await _db.Games.FirstOrDefaultAsync(g => g.Code == code);
-
-        if (game == default)
-        {
-            await Clients.Caller.SendAsync("Error", "Game not found");
-            return;
-        }
-
-        await Groups.AddToGroupAsync(Context.ConnectionId, game.Id.ToString());
-        await Clients.Caller.SendAsync("Board", ToBoardDto(LoadChessBoard(game), game));
+        Console.WriteLine($"auth={Context.User?.Identity?.IsAuthenticated} id={Context.UserIdentifier}");
+        return _gameManager.JoinByCodeAsync(Context.UserIdentifier!, code);
     }
 
-    private static ChessBoard LoadChessBoard(GameRecord game)
+    public void CancelGame()
     {
-        if (string.IsNullOrEmpty(game.Pgn))
-            return new ChessBoard();
-
-        return ChessBoard.LoadFromPgn(game.Pgn);
+        _gameManager.CancelPendingGame(Context.UserIdentifier!);
     }
 
-    private static BoardDto ToBoardDto(ChessBoard board, GameRecord game)
+    public async Task<BoardDto?> EnterGame(Guid gameId)
     {
-        return new(board.ToFen(),
-            game.Result is null
-                ? board.Moves().Select(m => new MoveDto(m.OriginalPosition.ToString(), m.NewPosition.ToString())).ToList()
-                : [],
-            game.Result,
-            game.Reason);
+        var userId = Context.UserIdentifier!;
+        var game = _gameManager.GetGame(gameId);
+
+        if (game == null || (userId != game.WhiteId && userId != game.BlackId))
+            return null;
+
+        await Groups.AddToGroupAsync(Context.ConnectionId, gameId.ToString());
+        return game.ToBoardDto(userId);
     }
 
-    private static EndReason MapReason(EndgameType t)
+    public async Task MakeMove(Guid gameId, string from, string to)
     {
-        switch (t)
-        {
-            case EndgameType.Checkmate: return EndReason.Checkmate;
-            case EndgameType.Resigned: return EndReason.Resigned;
-            case EndgameType.Timeout: return EndReason.Timeout;
-            case EndgameType.Stalemate: return EndReason.Stalemate;
-            case EndgameType.DrawDeclared: return EndReason.DrawDeclared;
-            case EndgameType.InsufficientMaterial: return EndReason.InsufficientMaterial;
-            case EndgameType.FiftyMoveRule: return EndReason.FiftyMoveRule;
-            case EndgameType.Repetition: return EndReason.Repetition;
-            default: return EndReason.Stalemate; // todo none?
-        }
+        var game = _gameManager.GetGame(gameId);
+        if (game == null) return;
+
+        var result = game.TryMove(Context.UserIdentifier!, from, to);
+        if (!result.Ok) return;
+
+        await Clients.User(game.WhiteId).SendAsync("Board", game.ToBoardDto(game.WhiteId));
+        await Clients.User(game.BlackId).SendAsync("Board", game.ToBoardDto(game.BlackId));
     }
 }
